@@ -14,6 +14,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('courseware', function (Blueprint $table) {
+            $table->dropUnique(['course_code']);
             $table->dropColumn('course_code');
         });
     }

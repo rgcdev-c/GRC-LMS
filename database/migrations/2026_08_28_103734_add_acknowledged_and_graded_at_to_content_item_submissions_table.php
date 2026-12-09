@@ -22,7 +22,9 @@ return new class extends Migration
         // table — silently gets an implicit `ON UPDATE CURRENT_TIMESTAMP`
         // clause, resetting to "now" on every unrelated update (e.g. a
         // professor grading the submission). DATETIME has no such behavior.
-        DB::statement('ALTER TABLE content_item_submissions MODIFY submitted_at DATETIME NOT NULL');
+        if (in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
+            DB::statement('ALTER TABLE content_item_submissions MODIFY submitted_at DATETIME NOT NULL');
+        }
     }
 
     /**

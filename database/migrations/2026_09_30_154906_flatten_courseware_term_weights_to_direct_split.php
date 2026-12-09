@@ -20,9 +20,11 @@ return new class extends Migration
         // value under the new formula, so every subject resets to the new
         // default split (25/25/50) rather than carrying over numbers tuned
         // for a different calculation.
-        DB::statement('ALTER TABLE courseware MODIFY prelims_weight DECIMAL(5,2) NOT NULL DEFAULT 25.00');
-        DB::statement('ALTER TABLE courseware MODIFY midterm_weight DECIMAL(5,2) NOT NULL DEFAULT 25.00');
-        DB::statement('ALTER TABLE courseware MODIFY finals_weight DECIMAL(5,2) NOT NULL DEFAULT 50.00');
+        Schema::table('courseware', function ($table): void {
+            $table->decimal('prelims_weight', 5, 2)->default(25.00)->change();
+            $table->decimal('midterm_weight', 5, 2)->default(25.00)->change();
+            $table->decimal('finals_weight', 5, 2)->default(50.00)->change();
+        });
 
         DB::table('courseware')->update([
             'prelims_weight' => 25.00,
@@ -42,11 +44,10 @@ return new class extends Migration
     {
         Schema::table('courseware', function ($table): void {
             $table->decimal('midterm_period_weight', 5, 2)->default(70.00)->after('prelims_weight');
+            $table->decimal('prelims_weight', 5, 2)->default(30.00)->change();
+            $table->decimal('midterm_weight', 5, 2)->default(30.00)->change();
+            $table->decimal('finals_weight', 5, 2)->default(70.00)->change();
         });
-
-        DB::statement('ALTER TABLE courseware MODIFY prelims_weight DECIMAL(5,2) NOT NULL DEFAULT 30.00');
-        DB::statement('ALTER TABLE courseware MODIFY midterm_weight DECIMAL(5,2) NOT NULL DEFAULT 30.00');
-        DB::statement('ALTER TABLE courseware MODIFY finals_weight DECIMAL(5,2) NOT NULL DEFAULT 70.00');
 
         DB::table('courseware')->update([
             'prelims_weight' => 30.00,

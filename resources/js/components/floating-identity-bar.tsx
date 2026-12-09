@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import { ChevronDown, Menu } from 'lucide-react';
+import { ChevronDown, LogOut, Menu, Settings } from 'lucide-react';
 import { useState } from 'react';
 import AppLogoIcon from '@/components/app-logo-icon';
 import {
@@ -44,20 +44,13 @@ export function FloatingIdentityBar({
 }: FloatingIdentityBarProps) {
     const { auth } = usePage<PageProps>().props;
     const { isCurrentUrl } = useCurrentUrl();
-    // Each pill is hidden until the pointer is right over its own corner —
-    // no full-width hit-zone, and each is independent of the other.
     const [logoHovered, setLogoHovered] = useState(false);
-    const [menuHovered, setMenuHovered] = useState(false);
-    const [menuOpen, setMenuOpen] = useState(false);
-    const menuVisible = menuHovered || menuOpen;
 
-    // Mouse hover only — a focus handler here would also fire when the
-    // window regains OS focus (e.g. alt-tabbing back) if a link/button
-    // inside a pill still holds DOM focus from before, revealing it
-    // without the pointer actually being anywhere near it.
+    // Mouse hover only on the logo pill — a focus handler here would also
+    // fire when the window regains OS focus (e.g. alt-tabbing back).
     return (
-        <div className="fixed inset-x-0 top-5 z-30 flex items-start justify-between px-4 md:px-8">
-            <div className="flex items-center gap-2">
+        <div className="pointer-events-none fixed inset-x-0 top-5 z-30 flex items-start justify-between px-4 md:px-8">
+            <div className="pointer-events-auto flex items-center gap-2">
                 {/* Always visible — unlike the hover-reveal pills below,
                     this is the one permanent, discoverable way into the
                     navigation (the FloatingDock at the bottom is itself
@@ -115,6 +108,30 @@ export function FloatingIdentityBar({
                                 );
                             })}
                         </nav>
+                        {auth?.user && (
+                            <div className="border-t border-slate-100 p-3 space-y-1">
+                                <SheetClose asChild>
+                                    <Link
+                                        href="/settings/profile"
+                                        className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-600 hover:bg-slate-50"
+                                    >
+                                        <Settings className="size-5" />
+                                        Settings
+                                    </Link>
+                                </SheetClose>
+                                <SheetClose asChild>
+                                    <Link
+                                        href="/logout"
+                                        method="post"
+                                        as="button"
+                                        className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-semibold text-red-700 hover:bg-red-50"
+                                    >
+                                        <LogOut className="size-5" />
+                                        Logout
+                                    </Link>
+                                </SheetClose>
+                            </div>
+                        )}
                     </SheetContent>
                 </Sheet>
 
@@ -138,16 +155,13 @@ export function FloatingIdentityBar({
             </div>
 
             {auth?.user && (
-                <div
-                    className="w-fit"
-                    onMouseEnter={() => setMenuHovered(true)}
-                    onMouseLeave={() => setMenuHovered(false)}
-                >
-                    <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
+                <div className="pointer-events-auto w-fit">
+                    <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                             <button
                                 type="button"
-                                className={`flex items-center gap-2 rounded-full bg-white/90 py-1.5 pr-2.5 pl-1.5 shadow-[0_1px_2px_rgba(32,26,21,0.06),0_16px_40px_-20px_rgba(32,26,21,0.35)] backdrop-blur ${REVEAL_CLASSES} ${menuVisible ? SHOWN_CLASSES : HIDDEN_CLASSES}`}
+                                aria-label="Open account menu"
+                                className={`flex items-center gap-2 rounded-full bg-white/90 py-1.5 pr-2.5 pl-1.5 shadow-[0_1px_2px_rgba(32,26,21,0.06),0_16px_40px_-20px_rgba(32,26,21,0.35)] backdrop-blur hover:bg-white ${REVEAL_CLASSES}`}
                             >
                                 <UserInfo user={auth.user} />
                                 <ChevronDown className="size-3.5 text-slate-400" />
